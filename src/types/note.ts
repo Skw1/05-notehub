@@ -5,7 +5,9 @@ export interface Note {
   title: string;
   content: string;
   tag: NoteTag;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type NoteId = Note['id'];
-export type NotePost = Omit<Note, 'id'>;
+export type NotePost = Omit<Note, 'id' | 'createdAt' | 'updatedAt'>;

@@ -1,31 +1,31 @@
-import { Formik } from 'formik';
-import * as Yup from 'yup';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Formik, Form, Field, ErrorMessage } from "formik";
+import * as Yup from "yup";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { createNote } from '../../services/noteService';
-import type { NotePost } from '../../types/note';
+import { createNote } from "../../services/noteService";
+import type { NotePost } from "../../types/note";
 
-import css from './NoteForm.module.css';
+import css from "./NoteForm.module.css";
 
 interface NoteFormProps {
   onClose: () => void;
 }
 
 const initialValues: NotePost = {
-  title: '',
-  content: '',
-  tag: 'Todo',
+  title: "",
+  content: "",
+  tag: "Todo",
 };
 
 const validationSchema = Yup.object({
   title: Yup.string()
-    .min(3, 'Minimum 3 characters')
-    .max(50, 'Maximum 50 characters')
-    .required('Title is required'),
-  content: Yup.string().max(500, 'Maximum 500 characters'),
+    .min(3, "Minimum 3 characters")
+    .max(50, "Maximum 50 characters")
+    .required("Title is required"),
+  content: Yup.string().max(500, "Maximum 500 characters"),
   tag: Yup.string()
-    .oneOf(['Todo', 'Work', 'Personal', 'Meeting', 'Shopping'])
-    .required('Tag is required'),
+    .oneOf(["Todo", "Work", "Personal", "Meeting", "Shopping"])
+    .required("Tag is required"),
 });
 
 export default function NoteForm({ onClose }: NoteFormProps) {
@@ -34,7 +34,7 @@ export default function NoteForm({ onClose }: NoteFormProps) {
   const { mutate: createMutation, isPending } = useMutation({
     mutationFn: createNote,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notes'] });
+      queryClient.invalidateQueries({ queryKey: ["notes"] });
       onClose();
     },
   });
@@ -48,56 +48,42 @@ export default function NoteForm({ onClose }: NoteFormProps) {
         resetForm();
       }}
     >
-      {({ values, handleChange, handleSubmit, errors, touched }) => (
-        <form className={css.form} onSubmit={handleSubmit}>
+      {() => (
+        <Form className={css.form}>
           <div className={css.formGroup}>
             <label htmlFor="title">Title</label>
-            <input
-              id="title"
-              name="title"
-              type="text"
-              value={values.title}
-              onChange={handleChange}
-              className={css.input}
-            />
-            {touched.title && errors.title && (
-              <span className={css.error}>{errors.title}</span>
-            )}
+            <Field id="title" name="title" type="text" className={css.input} />
+            <ErrorMessage name="title" component="span" className={css.error} />
           </div>
 
           <div className={css.formGroup}>
             <label htmlFor="content">Content</label>
-            <textarea
+            <Field
               id="content"
               name="content"
+              as="textarea"
               rows={8}
-              value={values.content}
-              onChange={handleChange}
               className={css.textarea}
             />
-            {touched.content && errors.content && (
-              <span className={css.error}>{errors.content}</span>
-            )}
+            <ErrorMessage
+              name="content"
+              component="span"
+              className={css.error}
+            />
           </div>
 
           <div className={css.formGroup}>
             <label htmlFor="tag">Tag</label>
-            <select
-              id="tag"
-              name="tag"
-              value={values.tag}
-              onChange={handleChange}
-              className={css.select}
-            >
-              {['Todo', 'Work', 'Personal', 'Meeting', 'Shopping'].map(tag => (
-                <option key={tag} value={tag}>
-                  {tag}
-                </option>
-              ))}
-            </select>
-            {touched.tag && errors.tag && (
-              <span className={css.error}>{errors.tag}</span>
-            )}
+            <Field id="tag" name="tag" as="select" className={css.select}>
+              {["Todo", "Work", "Personal", "Meeting", "Shopping"].map(
+                (tag) => (
+                  <option key={tag} value={tag}>
+                    {tag}
+                  </option>
+                )
+              )}
+            </Field>
+            <ErrorMessage name="tag" component="span" className={css.error} />
           </div>
 
           <div className={css.actions}>
@@ -116,7 +102,7 @@ export default function NoteForm({ onClose }: NoteFormProps) {
               Create note
             </button>
           </div>
-        </form>
+        </Form>
       )}
     </Formik>
   );
